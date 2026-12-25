@@ -17,6 +17,8 @@
 #include <random>
 #include <thread>
 
+#include <unistd.h>
+
 using namespace choutes::archive;
 using namespace choutes::archive::detail;
 namespace fs = std::filesystem;
