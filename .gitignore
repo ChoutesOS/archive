@@ -1,0 +1,6 @@
+build/
+stage/
+packaging/src/
+packaging/pkg/
+*.pkg.tar.zst
+__pycache__/

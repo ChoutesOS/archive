@@ -1,0 +1,9 @@
+prefix=@CMAKE_INSTALL_PREFIX@
+libdir=${prefix}/@CMAKE_INSTALL_LIBDIR@
+includedir=${prefix}/@CMAKE_INSTALL_INCLUDEDIR@
+
+Name: choutes-archive
+Description: Choutes archive engine
+Version: @CHOUTES_ARCHIVE_VERSION_STRING@
+Libs: -L${libdir} -lchoutes-archive
+Cflags: -I${includedir}

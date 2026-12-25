@@ -1,0 +1,54 @@
+# Maintainer: ChoutesOS <admin@choutes.com>
+#
+# Builds the ChoutesOS archive engine from this repository's own tree:
+#   cd packaging && makepkg -s
+pkgbase=choutes-archive
+pkgname=('choutes-archive' 'libchoutes-archive')
+pkgver=0.5.0
+pkgrel=1
+pkgdesc='ChoutesOS archive engine: opens, tests and extracts almost any archive, creates 7z, ZIP and tar'
+arch=('x86_64')
+url='https://choutes.com'
+license=('GPL-3.0-or-later' 'BSD-2-Clause' 'ISC')
+makedepends=('cmake' 'ninja' 'pkgconf' 'python' 'brotli' 'bzip2' 'lz4' 'openssl' 'xz' 'zlib' 'zstd')
+checkdepends=('libarchive' '7zip' 'zip' 'lzip')
+source=()
+sha256sums=()
+
+_tree() { realpath "${startdir}/.."; }
+
+build() {
+  cmake -S "$(_tree)" -B build -G Ninja \
+    -DCMAKE_BUILD_TYPE=None \
+    -DCMAKE_INSTALL_PREFIX=/usr \
+    -DCMAKE_INSTALL_LIBDIR=lib \
+    -DBUILD_TESTING=ON
+  cmake --build build
+}
+
+check() {
+  # A fixture of these formats that does not extract fails the build.
+  export CTEST_NO_TESTS_ACTION=error LC_ALL=C.UTF-8
+  export CHOUTES_ARCHIVE_EXPECT_READY=zip,7z,rar,rar5,tar,gz,bz2,xz,lzma,zst,lz4,lz,br,Z,cpio,ar,rpm,iso,cab
+  ctest --test-dir build -L choutes --output-on-failure
+}
+
+package_libchoutes-archive() {
+  pkgdesc='ChoutesOS archive engine (library and development files)'
+  depends=('gcc-libs' 'glibc' 'brotli' 'bzip2' 'lz4' 'openssl' 'xz' 'zlib' 'zstd')
+  provides=('libchoutes-archive.so')
+  DESTDIR="${pkgdir}" cmake --install build
+  rm -r "${pkgdir}/usr/bin"
+  install -Dm644 "$(_tree)/LICENSE" "${pkgdir}/usr/share/licenses/${pkgname}/LICENSE"
+  install -Dm644 "$(_tree)/COPYRIGHT" "${pkgdir}/usr/share/licenses/${pkgname}/COPYRIGHT"
+  install -Dm644 "$(_tree)/CREDITS.md" "${pkgdir}/usr/share/licenses/${pkgname}/CREDITS.md"
+}
+
+package_choutes-archive() {
+  pkgdesc='ChoutesOS archive engine (command line tool)'
+  depends=("libchoutes-archive=${pkgver}-${pkgrel}" 'gcc-libs' 'glibc')
+  DESTDIR="${srcdir}/stage" cmake --install build
+  install -Dm755 "${srcdir}/stage/usr/bin/choutes-archive" "${pkgdir}/usr/bin/choutes-archive"
+  install -Dm644 "$(_tree)/LICENSE" "${pkgdir}/usr/share/licenses/${pkgname}/LICENSE"
+  install -Dm644 "$(_tree)/CREDITS.md" "${pkgdir}/usr/share/licenses/${pkgname}/CREDITS.md"
+}
